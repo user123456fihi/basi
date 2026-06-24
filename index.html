@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>해양수산 정책 KPI 대시보드</title>
+    <style>
+      :root {
+        --bg: #f4f6f8;
+        --panel: #ffffff;
+        --ink: #17202a;
+        --muted: #68727f;
+        --line: #dde3ea;
+        --teal: #0e7c7b;
+        --blue: #2b6cb0;
+        --amber: #b7791f;
+        --rose: #c2415b;
+        --green: #2f855a;
+        --shadow: 0 18px 45px rgba(23, 32, 42, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(244, 246, 248, 0.96)),
+          var(--bg);
+        font-family:
+          "Inter",
+          "Pretendard",
+          "Noto Sans KR",
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+      }
+
+      .page-shell {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 28px 0 36px;
+      }
+
+      .dashboard-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      .eyebrow,
+      .section-kicker {
+        margin: 0;
+        color: var(--teal);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        letter-spacing: 0;
+      }
+
+      h1 {
+        margin-top: 6px;
+        font-size: clamp(1.65rem, 3.8vw, 2.7rem);
+        line-height: 1.12;
+      }
+
+      h2 {
+        margin-top: 4px;
+        font-size: 1rem;
+        line-height: 1.35;
+      }
+
+      .source-chip,
+      .unit-label {
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .source-chip {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.82);
+        padding: 8px 12px;
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .kpi-card,
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .kpi-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 145px;
+        padding: 18px;
+      }
+
+      .kpi-card::before {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 5px;
+        content: "";
+      }
+
+      .accent-catch::before {
+        background: var(--teal);
+      }
+
+      .accent-export::before {
+        background: var(--blue);
+      }
+
+      .accent-satisfaction::before {
+        background: var(--green);
+      }
+
+      .accent-safety::before {
+        background: var(--rose);
+      }
+
+      .kpi-label,
+      .kpi-note {
+        display: block;
+        color: var(--muted);
+      }
+
+      .kpi-label {
+        font-size: 0.88rem;
+        font-weight: 800;
+      }
+
+      .kpi-card strong {
+        display: block;
+        margin: 18px 0 12px;
+        font-size: clamp(1.55rem, 3.2vw, 2.25rem);
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .kpi-note {
+        font-size: 0.78rem;
+        line-height: 1.35;
+      }
+
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 0.9fr) minmax(420px, 1.45fr);
+        gap: 14px;
+      }
+
+      .panel {
+        min-width: 0;
+        padding: 18px;
+      }
+
+      .panel-wide {
+        grid-row: span 2;
+      }
+
+      .panel-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      .unit-label {
+        padding-top: 2px;
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .bar-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .bar-row {
+        display: grid;
+        grid-template-columns: minmax(74px, 0.34fr) minmax(120px, 1fr) minmax(72px, auto);
+        align-items: center;
+        gap: 10px;
+        min-height: 32px;
+      }
+
+      .bar-name {
+        overflow: hidden;
+        color: #27313d;
+        font-size: 0.88rem;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .bar-track {
+        position: relative;
+        height: 12px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #edf1f5;
+      }
+
+      .bar-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        min-width: 6px;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--teal), var(--blue));
+      }
+
+      .bar-value {
+        color: var(--muted);
+        font-size: 0.82rem;
+        font-weight: 800;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .chart-frame {
+        min-height: 270px;
+      }
+
+      .chart-frame svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .axis-label,
+      .tick-label {
+        fill: #6d7783;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .chart-value-label {
+        fill: #202a35;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .grid-line {
+        stroke: #e5eaf0;
+        stroke-width: 1;
+      }
+
+      .line-path {
+        fill: none;
+        stroke: var(--blue);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 4;
+      }
+
+      .area-path {
+        fill: rgba(43, 108, 176, 0.13);
+      }
+
+      .point {
+        fill: #ffffff;
+        stroke: var(--blue);
+        stroke-width: 3;
+      }
+
+      .risk-low {
+        fill: var(--green);
+      }
+
+      .risk-medium {
+        fill: var(--amber);
+      }
+
+      .risk-high {
+        fill: var(--rose);
+      }
+
+      @media (max-width: 940px) {
+        .dashboard-header {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .kpi-grid,
+        .dashboard-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .panel-wide {
+          grid-column: 1 / -1;
+          grid-row: auto;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .page-shell {
+          width: min(100% - 22px, 1180px);
+          padding-top: 20px;
+        }
+
+        .kpi-grid,
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .panel-wide {
+          grid-column: auto;
+        }
+
+        .source-chip {
+          width: 100%;
+          white-space: normal;
+        }
+
+        .panel-heading {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .bar-row {
+          grid-template-columns: minmax(76px, 0.38fr) minmax(92px, 1fr) minmax(64px, auto);
+        }
+
+        .chart-frame {
+          min-height: 230px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">Ocean Fisheries Policy Monitor</p>
+          <h1>해양수산 정책 KPI 대시보드</h1>
+        </div>
+        <div class="source-chip" id="sourceRange"></div>
+      </header>
+
+      <section class="kpi-grid" aria-label="주요 KPI">
+        <article class="kpi-card accent-catch">
+          <span class="kpi-label">총 어획량</span>
+          <strong id="totalCatch">-</strong>
+          <span class="kpi-note">집계 기준: catch_tons</span>
+        </article>
+        <article class="kpi-card accent-export">
+          <span class="kpi-label">총 수출액</span>
+          <strong id="totalExport">-</strong>
+          <span class="kpi-note">집계 기준: export_value_usd</span>
+        </article>
+        <article class="kpi-card accent-satisfaction">
+          <span class="kpi-label">평균 만족도</span>
+          <strong id="avgSatisfaction">-</strong>
+          <span class="kpi-note">100점 만점 평균</span>
+        </article>
+        <article class="kpi-card accent-safety">
+          <span class="kpi-label">총 안전사고 건수</span>
+          <strong id="totalIncidents">-</strong>
+          <span class="kpi-note">집계 기준: safety_incident_count</span>
+        </article>
+      </section>
+
+      <section class="dashboard-grid" aria-label="상세 지표">
+        <article class="panel panel-top-ports">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Port Ranking</p>
+              <h2>항만별 위판금액 TOP 5</h2>
+            </div>
+            <span class="unit-label">단위: 만 달러</span>
+          </div>
+          <div class="bar-list" id="topPorts"></div>
+        </article>
+
+        <article class="panel panel-wide">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Export Trend</p>
+              <h2>월별 수출액 추이</h2>
+            </div>
+            <span class="unit-label">단위: 만 달러</span>
+          </div>
+          <div class="chart-frame" id="monthlyExportChart"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Weather Risk</p>
+              <h2>기상위험도별 사고 건수 비교</h2>
+            </div>
+            <span class="unit-label">단위: 건</span>
+          </div>
+          <div class="chart-frame" id="riskIncidentChart"></div>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const dashboardData = {
+        records: 300,
+        dateRange: {
+          from: "2024-01-03",
+          to: "2025-12-28",
+        },
+        totalCatchTons: 912.36,
+        totalExportUsd: 1319524,
+        avgSatisfaction: 75.55466666666668,
+        totalIncidents: 141,
+        topPorts: [
+          { port: "앵커리지", landingUsd: 501792 },
+          { port: "홋카이도", landingUsd: 390339 },
+          { port: "시애틀", landingUsd: 382311 },
+          { port: "보스턴", landingUsd: 380366 },
+          { port: "샌디에이고", landingUsd: 322047 },
+        ],
+        monthlyExports: [
+          { month: "24.01", exportUsd: 50952 },
+          { month: "24.02", exportUsd: 43649 },
+          { month: "24.03", exportUsd: 66201 },
+          { month: "24.04", exportUsd: 49830 },
+          { month: "24.05", exportUsd: 53460 },
+          { month: "24.06", exportUsd: 50691 },
+          { month: "24.07", exportUsd: 65898 },
+          { month: "24.08", exportUsd: 73675 },
+          { month: "24.09", exportUsd: 59014 },
+          { month: "24.10", exportUsd: 50639 },
+          { month: "24.11", exportUsd: 56582 },
+          { month: "24.12", exportUsd: 43474 },
+          { month: "25.01", exportUsd: 34910 },
+          { month: "25.02", exportUsd: 47598 },
+          { month: "25.03", exportUsd: 58793 },
+          { month: "25.04", exportUsd: 60736 },
+          { month: "25.05", exportUsd: 68591 },
+          { month: "25.06", exportUsd: 75992 },
+          { month: "25.07", exportUsd: 54657 },
+          { month: "25.08", exportUsd: 57325 },
+          { month: "25.09", exportUsd: 53006 },
+          { month: "25.10", exportUsd: 60214 },
+          { month: "25.11", exportUsd: 43860 },
+          { month: "25.12", exportUsd: 39777 },
+        ],
+        riskIncidents: [
+          { key: "Low", label: "낮음", incidents: 38, className: "risk-low" },
+          { key: "Medium", label: "보통", incidents: 79, className: "risk-medium" },
+          { key: "High", label: "높음", incidents: 24, className: "risk-high" },
+        ],
+      };
+
+      const numberFormatter = new Intl.NumberFormat("ko-KR");
+      const decimalFormatter = new Intl.NumberFormat("ko-KR", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      });
+
+      function formatDate(value) {
+        return value.replaceAll("-", ".");
+      }
+
+      function formatManUsd(value, digits = 1) {
+        return `${(value / 10000).toLocaleString("ko-KR", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        })}만 달러`;
+      }
+
+      function setText(id, value) {
+        document.getElementById(id).textContent = value;
+      }
+
+      function renderKpis() {
+        setText("totalCatch", `${decimalFormatter.format(dashboardData.totalCatchTons)}톤`);
+        setText("totalExport", formatManUsd(dashboardData.totalExportUsd, 1));
+        setText("avgSatisfaction", `${decimalFormatter.format(dashboardData.avgSatisfaction)}점`);
+        setText("totalIncidents", `${numberFormatter.format(dashboardData.totalIncidents)}건`);
+        setText(
+          "sourceRange",
+          `${formatDate(dashboardData.dateRange.from)} - ${formatDate(dashboardData.dateRange.to)} · ${dashboardData.records}건`
+        );
+      }
+
+      function renderTopPorts() {
+        const container = document.getElementById("topPorts");
+        const maxValue = Math.max(...dashboardData.topPorts.map((item) => item.landingUsd));
+
+        container.innerHTML = dashboardData.topPorts
+          .map((item) => {
+            const width = Math.max(6, (item.landingUsd / maxValue) * 100);
+
+            return `
+              <div class="bar-row">
+                <span class="bar-name" title="${item.port}">${item.port}</span>
+                <span class="bar-track" aria-hidden="true">
+                  <span class="bar-fill" style="width: ${width}%"></span>
+                </span>
+                <span class="bar-value">${formatManUsd(item.landingUsd, 1)}</span>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function makeSvg(width, height, content, label) {
+        return `
+          <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${label}" preserveAspectRatio="xMidYMid meet">
+            ${content}
+          </svg>
+        `;
+      }
+
+      function pointsToPath(points) {
+        return points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" ");
+      }
+
+      function renderMonthlyExportChart() {
+        const container = document.getElementById("monthlyExportChart");
+        const width = 760;
+        const height = 326;
+        const pad = { top: 28, right: 24, bottom: 54, left: 58 };
+        const chartWidth = width - pad.left - pad.right;
+        const chartHeight = height - pad.top - pad.bottom;
+        const values = dashboardData.monthlyExports.map((item) => item.exportUsd / 10000);
+        const peakIndex = values.indexOf(Math.max(...values));
+        const maxValue = Math.ceil(Math.max(...values) / 2) * 2;
+        const minValue = Math.max(0, Math.floor(Math.min(...values) / 2) * 2 - 2);
+        const range = maxValue - minValue || 1;
+        const xStep = chartWidth / (dashboardData.monthlyExports.length - 1);
+        const yFor = (value) => pad.top + chartHeight - ((value - minValue) / range) * chartHeight;
+        const points = values.map((value, index) => ({
+          x: pad.left + xStep * index,
+          y: yFor(value),
+          value,
+        }));
+        const linePath = pointsToPath(points);
+        const areaPath = `${linePath} L ${pad.left + chartWidth} ${pad.top + chartHeight} L ${pad.left} ${pad.top + chartHeight} Z`;
+        const gridTicks = [minValue, minValue + range / 2, maxValue];
+
+        const content = `
+          ${gridTicks
+            .map((tick) => {
+              const y = yFor(tick);
+              return `
+                <line class="grid-line" x1="${pad.left}" y1="${y}" x2="${pad.left + chartWidth}" y2="${y}"></line>
+                <text class="tick-label" x="${pad.left - 10}" y="${y + 4}" text-anchor="end">${tick.toFixed(0)}</text>
+              `;
+            })
+            .join("")}
+          <path class="area-path" d="${areaPath}"></path>
+          <path class="line-path" d="${linePath}"></path>
+          ${points
+            .map(
+              (point, index) => `
+                <circle class="point" cx="${point.x}" cy="${point.y}" r="4.5"></circle>
+                ${
+                  index === peakIndex
+                    ? `<text class="chart-value-label" x="${point.x}" y="${point.y - 13}" text-anchor="middle">${point.value.toFixed(1)}</text>`
+                    : ""
+                }
+              `
+            )
+            .join("")}
+          ${dashboardData.monthlyExports
+            .map((item, index) => {
+              const x = pad.left + xStep * index;
+              const showLabel = index % 2 === 0 || index === dashboardData.monthlyExports.length - 1;
+              return showLabel ? `<text class="axis-label" x="${x}" y="${height - 20}" text-anchor="middle">${item.month}</text>` : "";
+            })
+            .join("")}
+        `;
+
+        container.innerHTML = makeSvg(width, height, content, "월별 수출액 추이 선 그래프");
+      }
+
+      function renderRiskIncidentChart() {
+        const container = document.getElementById("riskIncidentChart");
+        const width = 440;
+        const height = 300;
+        const pad = { top: 28, right: 24, bottom: 48, left: 44 };
+        const chartWidth = width - pad.left - pad.right;
+        const chartHeight = height - pad.top - pad.bottom;
+        const maxValue = Math.ceil(Math.max(...dashboardData.riskIncidents.map((item) => item.incidents)) / 10) * 10;
+        const barWidth = Math.min(68, chartWidth / dashboardData.riskIncidents.length - 42);
+        const slot = chartWidth / dashboardData.riskIncidents.length;
+
+        const content = `
+          ${[0, maxValue / 2, maxValue]
+            .map((tick) => {
+              const y = pad.top + chartHeight - (tick / maxValue) * chartHeight;
+              return `
+                <line class="grid-line" x1="${pad.left}" y1="${y}" x2="${pad.left + chartWidth}" y2="${y}"></line>
+                <text class="tick-label" x="${pad.left - 10}" y="${y + 4}" text-anchor="end">${tick.toFixed(0)}</text>
+              `;
+            })
+            .join("")}
+          ${dashboardData.riskIncidents
+            .map((item, index) => {
+              const barHeight = (item.incidents / maxValue) * chartHeight;
+              const x = pad.left + slot * index + (slot - barWidth) / 2;
+              const y = pad.top + chartHeight - barHeight;
+              const labelX = x + barWidth / 2;
+
+              return `
+                <rect class="${item.className}" x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="6"></rect>
+                <text class="chart-value-label" x="${labelX}" y="${y - 10}" text-anchor="middle">${item.incidents}</text>
+                <text class="axis-label" x="${labelX}" y="${height - 18}" text-anchor="middle">${item.label}</text>
+              `;
+            })
+            .join("")}
+        `;
+
+        container.innerHTML = makeSvg(width, height, content, "기상위험도별 사고 건수 막대 그래프");
+      }
+
+      renderKpis();
+      renderTopPorts();
+      renderMonthlyExportChart();
+      renderRiskIncidentChart();
+    </script>
+  </body>
+</html>
